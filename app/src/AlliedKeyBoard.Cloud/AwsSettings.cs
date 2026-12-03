@@ -36,6 +36,9 @@ public sealed class AwsSettings
         }
         catch { /* 손상된 설정은 기본값으로 */ }
         var s = new AwsSettings();
+        // 기본(default) 프로필 없이 프로필이 하나뿐이면 그것을 사용
+        var profiles = CloudService.Profiles();
+        if (profiles is [var only] && only != "default") s.Profile = only;
         var outputs = FindCdkOutputs();
         if (outputs != null) s.ApplyCdkOutputs(outputs);
         return s;
