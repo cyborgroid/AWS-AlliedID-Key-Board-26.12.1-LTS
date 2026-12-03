@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using AlliedKeyBoard.App.Controls;
-using AlliedKeyBoard.Cloud;
 using AlliedKeyBoard.Native;
 using Avalonia;
 using Avalonia.Controls;
@@ -50,7 +49,7 @@ public partial class TesterView : UserControl
         ChatterBox.ValueChanged += (_, e) => _session.ChatterMs = (double)(e.NewValue ?? 30);
         SourceBox.SelectionChanged += (_, _) => OnSourceChanged();
         HwBtn.Click += async (_, _) => await ToggleHardwareAsync();
-        SaveResultBtn.Click += async (_, _) => await SaveResultAsync();
+        SaveResultBtn.Click += (_, _) => SaveResult();
 
         _poll = new DispatcherTimer(TimeSpan.FromMilliseconds(8), DispatcherPriority.Input, (_, _) => PollHardware());
         _t0 = AppServices.NowUs();
@@ -247,15 +246,16 @@ public partial class TesterView : UserControl
         Board.Refresh();
     }
 
-    /* ---------------- AWS 기록 ---------------- */
+    /* ---------------- 검사 결과 저장 (로컬 CSV) ---------------- */
 
-    private async Task SaveResultAsync()
+    private void SaveResult()
     {
+        var id = (KeyboardIdBox.Text ?? "").Trim();
+        if (id.Length == 0) { ResultStatus.Text = "키보드 ID를 입력하세요."; return; }
         var s = _summary ?? _session.Summary(_codes);
         var rec = new TestRecord
         {
-            KeyboardId = KeyboardIdBox.Text ?? "",
-            StationId = AppServices.Settings.StationId,
+            KeyboardId = id,
             LayoutName = _layout.Name,
             InputSource = HardwareMode ? "evdev" : "window",
             TotalKeys = s.LayoutTotal,
@@ -267,22 +267,15 @@ public partial class TesterView : UserControl
             ChatterKeys = s.ChatterKeys,
             AvgHoldMs = s.AvgHoldMs,
             Pass = s.Pass,
-            AppVersion = AppServices.VersionText,
         };
-        SaveResultBtn.IsEnabled = false;
-        ResultStatus.Text = "기록 중…";
         try
         {
-            await AppServices.Cloud.SaveTestResultAsync(rec);
-            ResultStatus.Text = $"기록 완료: {rec.KeyboardId} · {(rec.Pass ? "PASS" : "FAIL")} · {rec.TestedKeys}/{rec.TotalKeys}키 · 채터링 {rec.ChatterCount}";
+            var path = TestResultLog.Append(rec);
+            ResultStatus.Text = $"저장 완료: {rec.KeyboardId} · {(rec.Pass ? "PASS" : "FAIL")} · {rec.TestedKeys}/{rec.TotalKeys}키 · 채터링 {rec.ChatterCount}\n{path}";
         }
         catch (Exception ex)
         {
-            ResultStatus.Text = "기록 실패: " + ex.Message;
-        }
-        finally
-        {
-            SaveResultBtn.IsEnabled = true;
+            ResultStatus.Text = "저장 실패: " + ex.Message;
         }
     }
 }

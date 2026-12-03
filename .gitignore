@@ -2,13 +2,7 @@
 core/target/
 app/**/bin/
 app/**/obj/
-infra/**/bin/
-infra/**/obj/
-infra/cdk.out/
 dist/
-
-# 배포 출력값(계정 정보 포함)
-infra/cdk-outputs.json
 
 # VS Code C/C++ IntelliSense 캐시 (수백 MB~GB까지 커짐)
 .vscode/browse.vc.db*

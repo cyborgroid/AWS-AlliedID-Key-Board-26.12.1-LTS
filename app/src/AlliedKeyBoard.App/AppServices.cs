@@ -1,4 +1,3 @@
-using AlliedKeyBoard.Cloud;
 using AlliedKeyBoard.Native;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -6,41 +5,28 @@ using Avalonia.Input;
 namespace AlliedKeyBoard.App;
 
 /// <summary>
-/// "Allied": 테스터·에디터·클라우드 화면이 함께 쓰는 상태.
-/// 레이아웃 데이터는 에디터가 소유하고, 테스터와 AWS 화면이 같은 객체를 참조합니다.
+/// "Allied": 테스터·에디터 화면이 함께 쓰는 상태.
+/// 레이아웃 데이터는 에디터가 소유하고, 테스터가 같은 객체를 참조합니다.
 /// </summary>
 public static class AppServices
 {
     public static readonly (string App, string Version, string Channel, int FormatVersion, int Layers) Info = AlliedCore.Info();
     public static string VersionText => $"{Info.Version} {Info.Channel}";
 
-    public static AwsSettings Settings { get; private set; } = AwsSettings.Load();
-    private static CloudService? _cloud;
+    /// <summary>설정·자동 저장 위치 (~/.config/aws-allied-key-board)</summary>
+    public static string ConfigDir =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "aws-allied-key-board");
 
-    public static event Action? SettingsChanged;
+    /// <summary>검사 결과 등 데이터 위치 (~/.local/share/aws-allied-key-board)</summary>
+    public static string DataDir =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "aws-allied-key-board");
 
     /// <summary>에디터의 현재 레이아웃 (에디터가 설정)</summary>
     public static Func<LayoutModel>? EditorLayout { get; set; }
-    public static Action<LayoutModel, string>? OpenInEditor { get; set; }
     public static Action<string>? SwitchTab { get; set; }
     public static Action<string, bool>? Toast { get; set; }
 
-    public static CloudService Cloud => _cloud ??= new CloudService(Settings);
-
-    public static void UpdateSettings(AwsSettings s)
-    {
-        Settings = s;
-        s.Save();
-        _cloud?.Dispose();
-        _cloud = null;
-        SettingsChanged?.Invoke();
-    }
-
-    public static void Shutdown()
-    {
-        HardwareInput.Stop();
-        _cloud?.Dispose();
-    }
+    public static void Shutdown() => HardwareInput.Stop();
 
     /// <summary>TextBox 등 글자 입력 중인지 (단축키·키 테스트를 가로채지 않기 위함)</summary>
     public static bool IsTyping(TopLevel? top)

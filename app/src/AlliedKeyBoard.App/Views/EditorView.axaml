@@ -27,7 +27,6 @@
           </MenuFlyout>
         </Button.Flyout>
       </Button>
-      <Button x:Name="S3SaveBtn" Content="☁ S3에 저장" Margin="0,0,6,0" />
       <Button x:Name="TestBtn" Content="▶ 테스터에서 눌러보기" Classes="primary" />
     </WrapPanel>
 

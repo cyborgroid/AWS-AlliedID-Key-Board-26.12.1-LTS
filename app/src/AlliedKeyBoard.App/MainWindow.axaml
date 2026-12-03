@@ -40,9 +40,6 @@
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-          <Border Classes="badge" x:Name="AwsBadge" Background="#1D212B" BorderBrush="{StaticResource LineBrush}" Padding="8,4">
-            <TextBlock x:Name="AwsBadgeText" FontSize="12" Text="AWS 미설정" />
-          </Border>
           <Button x:Name="AboutBtn" Content="ⓘ 정보" Background="Transparent" />
         </StackPanel>
       </Grid>
@@ -54,9 +51,6 @@
       </TabItem>
       <TabItem Header="레이아웃 에디터" Tag="editor">
         <views:EditorView x:Name="Editor" />
-      </TabItem>
-      <TabItem Header="AWS 클라우드" Tag="cloud">
-        <views:CloudView x:Name="Cloud" />
       </TabItem>
     </TabControl>
 

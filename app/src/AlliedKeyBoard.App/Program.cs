@@ -12,7 +12,7 @@ internal static class Program
     /// <summary>
     /// 실행 옵션
     ///   (없음)                  GUI 실행
-    ///   --selftest              Rust 코어 연동 점검 (CI·CodeBuild용, 화면 없음)
+    ///   --selftest              Rust 코어 연동 점검 (CI용, 화면 없음)
     ///   --snapshot &lt;폴더&gt;   화면 없이 각 탭을 PNG로 렌더링 (UI 점검용)
     /// </summary>
     [STAThread]
@@ -79,6 +79,10 @@ internal static class Program
     private static int Snapshot(string dir)
     {
         Directory.CreateDirectory(dir);
+        // 스냅숏 중 저장되는 파일(에디터 자동 저장·검사 결과 CSV)은 실제 사용자 폴더가 아닌 스냅숏 폴더로
+        var sandbox = Path.GetFullPath(Path.Combine(dir, "sandbox"));
+        Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", Path.Combine(sandbox, "config"));
+        Environment.SetEnvironmentVariable("XDG_DATA_HOME", Path.Combine(sandbox, "data"));
         AppBuilder.Configure<App>().UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
@@ -96,10 +100,13 @@ internal static class Program
             w.KeyPressQwerty(pk, RawInputModifiers.None);
             w.KeyReleaseQwerty(pk, RawInputModifiers.None);
         }
+        w.Tester.KeyboardIdBox.Text = "SNAPSHOT-001";
+        w.Tester.SaveResultBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Dispatcher.UIThread.RunJobs();
+        Console.WriteLine("검사 결과 저장: " + w.Tester.ResultStatus.Text);
         Save(w, Path.Combine(dir, "tester.png"));
 
-        foreach (var tag in new[] { "editor", "cloud" })
+        foreach (var tag in new[] { "editor" })
         {
             AppServices.SwitchTab?.Invoke(tag);
             Dispatcher.UIThread.RunJobs();

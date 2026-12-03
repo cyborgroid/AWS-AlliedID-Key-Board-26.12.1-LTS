@@ -61,9 +61,9 @@
             <TextBlock x:Name="DetailText" Classes="mono" TextWrapping="Wrap" />
             <TextBlock Classes="h4" Text="레이아웃에 없는 키" />
             <TextBlock x:Name="UnknownText" Classes="mono" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Text="없음" />
-            <TextBlock Classes="h4" Text="검사 결과를 AWS에 기록 (DynamoDB · CloudWatch)" />
+            <TextBlock Classes="h4" Text="검사 결과 저장 (CSV)" />
             <TextBox x:Name="KeyboardIdBox" Watermark="키보드 ID / 시리얼 번호" Margin="0,0,0,6" />
-            <Button x:Name="SaveResultBtn" Content="검사 결과 기록" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button x:Name="SaveResultBtn" Content="검사 결과 저장" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
             <TextBlock x:Name="ResultStatus" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
           </StackPanel>
         </ScrollViewer>

@@ -20,6 +20,5 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AlliedKeyBoard.Native/AlliedKeyBoard.Native.csproj" />
-    <ProjectReference Include="../AlliedKeyBoard.Cloud/AlliedKeyBoard.Cloud.csproj" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,4 @@
 using AlliedKeyBoard.App.Controls;
-using AlliedKeyBoard.Cloud;
 using AlliedKeyBoard.Native;
 using Avalonia;
 using Avalonia.Controls;
@@ -14,7 +13,7 @@ namespace AlliedKeyBoard.App.Views;
 /// <summary>레이아웃/키맵 에디터. 변환·정규화는 Rust 코어, 화면과 편집은 C#.</summary>
 public partial class EditorView : UserControl
 {
-    private static readonly string StorePath = Path.Combine(AwsSettings.ConfigDir, $"editor-layout.v{AppServices.Info.FormatVersion}.json");
+    private static readonly string StorePath = Path.Combine(AppServices.ConfigDir, $"editor-layout.v{AppServices.Info.FormatVersion}.json");
     private static readonly string[] Swatches = ["#3B404C", "#5B6170", "#C9CED8", "#4F8CFF", "#2FBF71", "#FFB547", "#FF5470", "#7B5CFF"];
 
     private LayoutModel _layout;
@@ -37,12 +36,6 @@ public partial class EditorView : UserControl
             .Concat(AlliedCore.Keycodes.Codes.Select(c => c.Kc)).Distinct().ToList();
 
         AppServices.EditorLayout = () => _layout;
-        AppServices.OpenInEditor = (layout, source) =>
-        {
-            Replace(layout);
-            AppServices.SwitchTab?.Invoke("editor");
-            AppServices.Toast?.Invoke($"{source}에서 키 {layout.Keys.Count}개를 불러왔습니다", false);
-        };
 
         foreach (var p in _presets) PresetBox.Items.Add(p.Name);
         PresetBox.SelectedIndex = 0;
@@ -62,7 +55,6 @@ public partial class EditorView : UserControl
         ImportBtn.Click += async (_, _) => await ImportAsync();
         foreach (var mi in new[] { ExpJson, ExpKle, ExpKeymap, ExpQmk })
             mi.Click += async (s, _) => await ExportAsync((string)((MenuItem)s!).Tag!);
-        S3SaveBtn.Click += async (_, _) => await SaveToS3Async();
         TestBtn.Click += (_, _) =>
         {
             AppServices.SwitchTab?.Invoke("tester");
@@ -115,7 +107,7 @@ public partial class EditorView : UserControl
     {
         try
         {
-            Directory.CreateDirectory(AwsSettings.ConfigDir);
+            Directory.CreateDirectory(AppServices.ConfigDir);
             File.WriteAllText(StorePath, _layout.ToJson());
         }
         catch { /* 디스크 오류는 무시 */ }
@@ -613,7 +605,7 @@ public partial class EditorView : UserControl
             PalettePanel.Children.Add(new TextBlock { Text = "검색 결과가 없습니다. 속성 칸에 직접 입력할 수도 있습니다.", Classes = { "muted" }, TextWrapping = TextWrapping.Wrap });
     }
 
-    /* ---------------- 가져오기 · 내보내기 · S3 ---------------- */
+    /* ---------------- 가져오기 · 내보내기 ---------------- */
 
     private async Task ImportAsync()
     {
@@ -667,30 +659,5 @@ public partial class EditorView : UserControl
                 if (await Dialogs.SaveTextFileAsync(dlg, file, box.Text ?? ""))
                     AppServices.Toast?.Invoke(file + " 저장", false);
             }, Primary: true));
-    }
-
-    private async Task SaveToS3Async()
-    {
-        if (!AppServices.Settings.IsConfigured)
-        {
-            AppServices.Toast?.Invoke("AWS 클라우드 탭에서 S3 버킷과 DynamoDB 테이블을 먼저 설정하세요", true);
-            AppServices.SwitchTab?.Invoke("cloud");
-            return;
-        }
-        S3SaveBtn.IsEnabled = false;
-        try
-        {
-            var json = AlliedCore.Export(_layout, "json").Text;
-            var key = await AppServices.Cloud.UploadLayoutAsync(_layout.Name, json, AppServices.VersionText);
-            AppServices.Toast?.Invoke($"S3에 저장했습니다: s3://{AppServices.Settings.BucketName}/{key}", false);
-        }
-        catch (Exception ex)
-        {
-            AppServices.Toast?.Invoke("S3 저장 실패: " + ex.Message, true);
-        }
-        finally
-        {
-            S3SaveBtn.IsEnabled = true;
-        }
     }
 }
