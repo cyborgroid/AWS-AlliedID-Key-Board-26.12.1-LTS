@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AlliedKeyBoard.App.Controls"
+             x:Class="AlliedKeyBoard.App.Views.EditorView">
+  <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,12,340">
+    <!-- 툴바 -->
+    <WrapPanel Grid.ColumnSpan="3" Margin="0,0,0,10">
+      <ComboBox x:Name="PresetBox" Width="220" Margin="0,0,6,0" />
+      <Button x:Name="LoadPresetBtn" Content="프리셋 불러오기" Margin="0,0,14,0" />
+      <Button x:Name="AddBtn" Content="＋ 키 추가" Margin="0,0,6,0" />
+      <Button x:Name="DupBtn" Content="복제" Margin="0,0,6,0" />
+      <Button x:Name="DelBtn" Content="삭제" Margin="0,0,14,0" />
+      <Button x:Name="UndoBtn" Content="↶" ToolTip.Tip="실행 취소 (Ctrl+Z)" Margin="0,0,6,0" />
+      <Button x:Name="RedoBtn" Content="↷" ToolTip.Tip="다시 실행 (Ctrl+Y)" Margin="0,0,14,0" />
+      <Button x:Name="MatrixBtn" Content="매트릭스 자동 지정" ToolTip.Tip="행·열 순서대로 QMK 매트릭스 위치를 지정합니다" Margin="0,0,14,0" />
+      <Button x:Name="ZoomOutBtn" Content="−" Margin="0,0,4,0" />
+      <TextBlock x:Name="ZoomText" Text="100%" VerticalAlignment="Center" Width="48" TextAlignment="Center" Classes="muted" />
+      <Button x:Name="ZoomInBtn" Content="＋" Margin="4,0,14,0" />
+      <Button x:Name="ImportBtn" Content="가져오기" Margin="0,0,6,0" />
+      <Button x:Name="ExportBtn" Content="내보내기 ▾" Margin="0,0,6,0">
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedLeft">
+            <MenuItem Header="레이아웃 JSON (LTS 형식 v1)" Tag="json" x:Name="ExpJson" />
+            <MenuItem Header="KLE Raw data" Tag="kle" x:Name="ExpKle" />
+            <MenuItem Header="QMK keymap.c" Tag="keymap" x:Name="ExpKeymap" />
+            <MenuItem Header="QMK keyboard.json" Tag="qmkjson" x:Name="ExpQmk" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+      <Button x:Name="S3SaveBtn" Content="☁ S3에 저장" Margin="0,0,6,0" />
+      <Button x:Name="TestBtn" Content="▶ 테스터에서 눌러보기" Classes="primary" />
+    </WrapPanel>
+
+    <!-- 레이어 탭 -->
+    <StackPanel Grid.Row="1" x:Name="LayerBar" Orientation="Horizontal" Margin="0,0,0,8" />
+
+    <!-- 캔버스 -->
+    <Border Grid.Row="2" Background="#0B0D11" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12">
+      <ScrollViewer x:Name="CanvasScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="16">
+        <c:KeyboardView x:Name="Board" Editable="True" ShowGrid="True" HorizontalAlignment="Left" VerticalAlignment="Top" />
+      </ScrollViewer>
+    </Border>
+
+    <!-- 속성 · 팔레트 -->
+    <ScrollViewer Grid.Row="1" Grid.RowSpan="2" Grid.Column="2">
+      <StackPanel Spacing="12">
+        <Border Classes="card">
+          <StackPanel x:Name="PropsPanel" />
+        </Border>
+        <Border Classes="card">
+          <StackPanel>
+            <TextBlock Classes="h3" Text="키코드 팔레트" />
+            <TextBox x:Name="PalSearch" Watermark="검색 (예: KC_A, MO, 볼륨, 한/영)" Margin="0,0,0,6" />
+            <StackPanel x:Name="PalettePanel" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

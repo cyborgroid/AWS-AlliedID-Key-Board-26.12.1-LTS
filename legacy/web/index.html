@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS Allied Key Board 26.12.1 LTS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌨</div>
+      <div>
+        <h1 id="app-name">AWS Allied Key Board</h1>
+        <div class="brand-sub">
+          <span class="ver-badge" id="app-ver">26.12.1</span><span class="lts-badge" id="app-channel">LTS</span>
+          <span class="muted">키보드 체험 · 개발 도구</span>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="tester">키 입력 테스터</button>
+      <button class="tab" data-tab="editor">레이아웃 에디터</button>
+    </nav>
+    <button id="about-btn" class="ghost" title="버전 정보">ⓘ 정보</button>
+  </header>
+
+  <main>
+    <!-- ===================== 키 입력 테스터 ===================== -->
+    <section id="tab-tester" class="panel-tab">
+      <div class="toolbar">
+        <label>레이아웃 <select id="t-layout"></select></label>
+        <button id="t-reset">초기화</button>
+        <span class="sep"></span>
+        <label class="chk" title="F5, Tab, Ctrl+W 같은 브라우저 동작을 막아 키를 안전하게 테스트합니다"><input type="checkbox" id="t-prevent" checked> 브라우저 단축키 차단</label>
+        <label class="chk"><input type="checkbox" id="t-sound"> 타건음</label>
+        <label title="같은 키가 떼어진 뒤 이 시간 안에 다시 눌리면 채터링으로 표시합니다">채터링 기준 <input type="number" id="t-chatter" value="30" min="1" max="500"> ms</label>
+        <span class="spacer"></span>
+        <button id="t-lock" title="Chrome·Edge에서 Win, Alt+Tab, Esc 등 시스템 키까지 잡아냅니다">전체화면 + 키 잠금</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">테스트 진행</div>
+          <div class="stat-value" id="s-progress">0 / 0</div>
+          <div class="bar"><div id="s-bar"></div></div>
+        </div>
+        <div class="stat"><div class="stat-label">현재 동시 입력</div><div class="stat-value" id="s-now">0</div></div>
+        <div class="stat"><div class="stat-label">최대 동시 입력 (롤오버)</div><div class="stat-value" id="s-max">0</div></div>
+        <div class="stat"><div class="stat-label">총 입력</div><div class="stat-value" id="s-total">0</div></div>
+        <div class="stat"><div class="stat-label">마지막 누름 시간</div><div class="stat-value" id="s-hold">-</div></div>
+        <div class="stat warnable"><div class="stat-label">채터링 의심</div><div class="stat-value" id="s-chatter">0</div></div>
+      </div>
+
+      <div class="kb-wrap" id="t-board"></div>
+      <div class="legend-row">
+        <span><i class="sw sw-idle"></i>미입력</span>
+        <span><i class="sw sw-tested"></i>입력 확인</span>
+        <span><i class="sw sw-pressed"></i>누르는 중</span>
+        <span><i class="sw sw-chatter"></i>채터링 의심</span>
+      </div>
+
+      <div class="tester-bottom">
+        <div class="card">
+          <h3>마지막 입력</h3>
+          <div id="t-detail"></div>
+          <h3>레이아웃에 없는 키</h3>
+          <div id="t-unknown" class="chips"></div>
+        </div>
+        <div class="card log-card">
+          <div class="card-head"><h3>이벤트 로그</h3><button id="t-clearlog" class="small">지우기</button></div>
+          <div class="log-scroll">
+            <table class="log">
+              <thead><tr><th>시간(s)</th><th>이벤트</th><th>key</th><th>code</th><th>keyCode</th><th>위치</th><th>수정자</th><th>누름(ms)</th></tr></thead>
+              <tbody id="t-log"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 레이아웃 에디터 ===================== -->
+    <section id="tab-editor" class="panel-tab" hidden>
+      <div class="toolbar">
+        <select id="e-preset"></select>
+        <button id="e-load-preset">프리셋 불러오기</button>
+        <span class="sep"></span>
+        <button id="e-add">＋ 키 추가</button>
+        <button id="e-dup">복제</button>
+        <button id="e-del">삭제</button>
+        <span class="sep"></span>
+        <button id="e-undo" title="실행 취소 (Ctrl+Z)">↶</button>
+        <button id="e-redo" title="다시 실행 (Ctrl+Y)">↷</button>
+        <span class="sep"></span>
+        <button id="e-matrix" title="행·열 순서대로 QMK 매트릭스 위치를 지정합니다">매트릭스 자동 지정</button>
+        <span class="sep"></span>
+        <button id="e-zoom-out" title="축소">−</button><span id="e-zoom" class="zoom">100%</span><button id="e-zoom-in" title="확대">＋</button>
+        <span class="spacer"></span>
+        <button id="e-import">가져오기</button>
+        <select id="e-export">
+          <option value="">내보내기…</option>
+          <option value="json">레이아웃 JSON (이 프로그램용)</option>
+          <option value="kle">KLE Raw data</option>
+          <option value="keymap">QMK keymap.c</option>
+          <option value="qmkjson">QMK keyboard.json</option>
+        </select>
+        <button id="e-test" class="primary">▶ 테스터에서 눌러보기</button>
+      </div>
+
+      <div class="editor-body">
+        <div class="editor-main">
+          <div class="layer-tabs" id="e-layers"></div>
+          <div class="editor-canvas" id="e-canvas"></div>
+        </div>
+        <aside class="editor-side">
+          <div class="card" id="e-props"></div>
+          <div class="card">
+            <h3>키코드 팔레트</h3>
+            <input id="e-pal-search" placeholder="검색 (예: KC_A, MO, 볼륨, 한/영)">
+            <div id="e-palette"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 id="m-title"></h3><button id="m-close" class="ghost" aria-label="닫기">✕</button></div>
+      <p id="m-note" class="muted"></p>
+      <div id="m-body"></div>
+      <textarea id="m-text" spellcheck="false"></textarea>
+      <div class="modal-foot" id="m-foot"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <datalist id="dl-actions"></datalist>
+  <datalist id="dl-codes"></datalist>
+
+  <script src="js/keycodes.js"></script>
+  <script src="js/layouts.js"></script>
+  <script src="js/keyboard-view.js"></script>
+  <script src="js/exporters.js"></script>
+  <script src="js/tester.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

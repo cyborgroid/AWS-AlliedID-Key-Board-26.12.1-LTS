@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- AWS CDK 앱: AWS Allied Key Board 26.12.1 LTS 인프라 정의 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <Version>26.12.1</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Amazon.CDK.Lib" Version="2.278.0" />
+    <PackageReference Include="Constructs" Version="[10.5.0,11.0.0)" />
+  </ItemGroup>
+</Project>

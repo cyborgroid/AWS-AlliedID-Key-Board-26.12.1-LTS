@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rust 코어(liballied_core.so)의 C# 래퍼. 빌드 시 cargo로 코어를 함께 빌드합니다. -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RustProfile Condition="'$(RustProfile)' == ''">release</RustProfile>
+    <RustLib>$(CoreDir)/target/$(RustProfile)/liballied_core.so</RustLib>
+  </PropertyGroup>
+
+  <Target Name="BuildRustCore" BeforeTargets="BeforeBuild" Condition="'$(SkipCargo)' != 'true'">
+    <Exec Command="cargo build --profile $(RustProfile)" WorkingDirectory="$(CoreDir)" />
+  </Target>
+
+  <ItemGroup>
+    <None Include="$(RustLib)" Link="liballied_core.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

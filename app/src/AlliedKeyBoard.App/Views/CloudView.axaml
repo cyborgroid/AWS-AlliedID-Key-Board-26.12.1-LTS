@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AlliedKeyBoard.App.Views.CloudView">
+  <Grid ColumnDefinitions="400,12,*">
+    <!-- 설정 -->
+    <Border Classes="card">
+      <ScrollViewer>
+        <StackPanel>
+          <TextBlock Classes="h3" Text="AWS 연결 설정" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="자격 증명은 저장하지 않습니다. ~/.aws 의 프로필(비워 두면 기본 자격 증명 체인)을 사용합니다." />
+          <TextBlock Classes="fieldLabel" Text="프로필" />
+          <AutoCompleteBox x:Name="ProfileBox" Watermark="(기본값)" FilterMode="Contains" MinimumPrefixLength="0" />
+          <TextBlock Classes="fieldLabel" Text="리전" />
+          <TextBox x:Name="RegionBox" Watermark="예: ap-northeast-2 (비워 두면 프로필 설정)" />
+          <TextBlock Classes="fieldLabel" Text="S3 버킷 (레이아웃 저장)" />
+          <TextBox x:Name="BucketBox" />
+          <TextBlock Classes="fieldLabel" Text="DynamoDB 테이블 (검사 결과)" />
+          <TextBox x:Name="TableBox" />
+          <TextBlock Classes="fieldLabel" Text="CloudWatch 네임스페이스" />
+          <TextBox x:Name="NamespaceBox" />
+          <TextBlock Classes="fieldLabel" Text="스테이션 ID (검사 장비 이름)" />
+          <TextBox x:Name="StationBox" />
+          <WrapPanel Margin="0,12,0,0">
+            <Button x:Name="SaveBtn" Content="저장" Classes="primary" Margin="0,0,6,6" />
+            <Button x:Name="CheckBtn" Content="연결 확인" Margin="0,0,6,6" />
+            <Button x:Name="OutputsBtn" Content="CDK 배포 결과 불러오기" Margin="0,0,6,6" />
+          </WrapPanel>
+          <SelectableTextBlock x:Name="IdentityText" Classes="mono" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+          <TextBlock Classes="h4" Text="인프라 (AWS CDK · C#)" />
+          <SelectableTextBlock Classes="mono" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+                               Text="infra/ 에 S3 버킷, DynamoDB 테이블, IAM 정책, CloudWatch 대시보드가 정의되어 있습니다.&#10;&#10;배포:  scripts/deploy-infra.sh&#10;확인:  scripts/deploy-infra.sh --synth&#10;&#10;배포 후 '배포 결과 불러오기'를 누르면 버킷·테이블 이름이 자동으로 채워집니다." />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <Grid Grid.Column="2" RowDefinitions="Auto,*,12,*">
+      <TextBlock x:Name="StatusText" Classes="muted" Margin="2,0,0,8" TextWrapping="Wrap" />
+
+      <!-- S3 레이아웃 -->
+      <Border Grid.Row="1" Classes="card">
+        <Grid RowDefinitions="Auto,*">
+          <WrapPanel Margin="0,0,0,8">
+            <TextBlock Classes="h3" Text="S3 레이아웃" Margin="0,0,16,0" VerticalAlignment="Center" />
+            <Button x:Name="RefreshS3Btn" Content="새로고침" Margin="0,0,6,0" />
+            <Button x:Name="UploadBtn" Content="에디터 레이아웃 업로드" Margin="0,0,6,0" />
+            <Button x:Name="OpenS3Btn" Content="선택 항목을 에디터로 열기" Classes="primary" />
+          </WrapPanel>
+          <ListBox Grid.Row="1" x:Name="S3List" Classes="mono" Background="Transparent" />
+        </Grid>
+      </Border>
+
+      <!-- 검사 결과 -->
+      <Border Grid.Row="3" Classes="card">
+        <Grid RowDefinitions="Auto,*">
+          <WrapPanel Margin="0,0,0,8">
+            <TextBlock Classes="h3" Text="검사 결과 (DynamoDB)" Margin="0,0,16,0" VerticalAlignment="Center" />
+            <TextBox x:Name="QueryIdBox" Width="240" Watermark="키보드 ID / 시리얼 번호" Margin="0,0,6,0" />
+            <Button x:Name="QueryBtn" Content="조회" />
+          </WrapPanel>
+          <ListBox Grid.Row="1" x:Name="ResultsList" Classes="mono" Background="Transparent" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

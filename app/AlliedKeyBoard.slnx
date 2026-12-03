@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AlliedKeyBoard.App/AlliedKeyBoard.App.csproj" />
+    <Project Path="src/AlliedKeyBoard.Cloud/AlliedKeyBoard.Cloud.csproj" />
+    <Project Path="src/AlliedKeyBoard.Native/AlliedKeyBoard.Native.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,18 @@
+[package]
+name = "allied-core"
+description = "AWS Allied Key Board 코어: 레이아웃 모델, QMK/KLE 변환, 테스트 세션, Linux evdev 입력"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "allied_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev = "0.13"
+libc = "0.2"

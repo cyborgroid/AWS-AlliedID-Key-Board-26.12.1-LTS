@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=AWS Allied Key Board
+Name[ko]=AWS Allied Key Board 26.12.1 LTS
+GenericName=Keyboard Tester and Layout Editor
+GenericName[ko]=키보드 테스터 · 레이아웃 에디터
+Comment=Keyboard tester and QMK layout editor (C# + Rust, AWS)
+Comment[ko]=키 입력 테스터 · 레이아웃/키맵 에디터 · AWS 연동 (C# + Rust)
+Exec="/home/a71143055/Desktop/AWS AlliedID Key Board 26.12.1 LTS/run.sh"
+Path=/home/a71143055/Desktop/AWS AlliedID Key Board 26.12.1 LTS
+Icon=/home/a71143055/Desktop/AWS AlliedID Key Board 26.12.1 LTS/assets/icon.svg
+Terminal=false
+Categories=Development;
+Keywords=keyboard;keymap;QMK;evdev;AWS;키보드;
+StartupNotify=true
+StartupWMClass=aws-allied-key-board

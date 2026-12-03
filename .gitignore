@@ -1,0 +1,11 @@
+# 빌드 산출물
+core/target/
+app/**/bin/
+app/**/obj/
+infra/**/bin/
+infra/**/obj/
+infra/cdk.out/
+dist/
+
+# 배포 출력값(계정 정보 포함)
+infra/cdk-outputs.json
